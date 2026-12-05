@@ -10,504 +10,295 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Progress Tracker">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap');
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html.public-calendar-html, body.public-calendar-page { overscroll-behavior: none; }
-html.public-calendar-html {
-    background: #173049;
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  color-scheme: light;
+  --navy: #173049;
+  --surface: #f1f6f8;
+  --line: #cbdce4;
+  --muted: #e2edf2;
+  --accent: #55c4b4;
+  --green: #34c759;
+  --yellow: #ddb92a;
+  --red: #ff3b30;
+  background: var(--navy);
+  color: var(--navy);
+  font-family: 'DM Sans', system-ui, sans-serif;
 }
 
-body.public-calendar-page {
-    --calendar-header-height: calc(74px + env(safe-area-inset-top, 0px));
-    --navy: #173049;
-    --navy-pale: #F1F6F8;
-    --navy-muted: #CBDCE4;
-    --accent: #55C4B4;
-    --white: #fff;
-    --text: #192C40;
-    --text-muted: #4D6474;
-    --calendar-muted: #E2EDF2;
-    --radius-medium: 16px;
-    --radius-large: 24px;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-    background-color: var(--navy);
-    background-image: linear-gradient(var(--navy-pale), var(--navy-pale));
-    background-position: 0 var(--calendar-header-height);
-    background-repeat: no-repeat;
-    background-size: 100% calc(100% - var(--calendar-header-height));
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--surface);
 }
 
-body.public-calendar-page .public-calendar-header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    height: var(--calendar-header-height);
-    min-height: var(--calendar-header-height);
-    padding: env(safe-area-inset-top, 0px) 48px 0;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 24px;
-    background: var(--navy);
-    color: var(--white);
-    border-bottom: 3px solid var(--accent);
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    10px max(16px, env(safe-area-inset-left));
+  border-bottom: 3px solid var(--accent);
+  background: var(--navy);
+  color: white;
+  font-weight: 700;
 }
 
-body.public-calendar-page .public-calendar-nav {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    justify-self: end;
+h1 { margin: 0; font-size: 1rem; }
+#monthLabel { text-align: right; font-size: 0.9rem; }
+
+main {
+  width: 100%;
+  max-width: 1280px;
+  min-height: 0;
+  margin-inline: auto;
+  padding: 8px max(10px, env(safe-area-inset-right))
+    calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
 }
 
-body.public-calendar-page #monthLabel {
-    min-width: 155px;
-    text-align: center;
-    font-weight: 700;
+#score {
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
-body.public-calendar-page .public-calendar-main {
-    max-width: 1280px;
-    height: calc(100vh - 74px);
-    height: calc(100dvh - var(--calendar-header-height));
-    margin: 0 auto;
-    background: var(--navy-pale);
-    padding: 30px 34px 50px;
-    position: relative;
-    display: flex;
-    flex-direction: column;
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: 24px repeat(var(--weeks, 6), minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--line);
 }
 
-body.public-calendar-page .public-calendar-intro {
-    margin-bottom: 18px;
-    color: var(--text-muted);
-    text-align: center;
+.weekday {
+  display: grid;
+  place-items: center;
+  background: var(--navy);
+  color: white;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
-body.public-calendar-page .public-calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    grid-template-rows: 32px repeat(6, minmax(0, 1fr));
-    flex: 1;
-    min-height: 0;
-    gap: 1px;
-    overflow: hidden;
-    border: 1px solid var(--navy-muted);
-    border-radius: var(--radius-large);
-    background: var(--navy-muted);
+button {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
 }
 
-body.public-calendar-page .public-calendar-day-heading {
-    padding: 10px 4px;
-    background: var(--navy);
-    color: var(--white);
-    text-align: center;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+.day {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: white;
+  font-size: 0.85rem;
 }
 
-body.public-calendar-page .public-calendar-cell {
-    min-height: 0;
-    padding: 8px;
-    background: var(--white);
-    overflow: hidden;
-    cursor: pointer;
-    outline: none;
-    display: flex;
-    flex-direction: column;
+.blank { background: var(--muted); }
+.day:disabled { background: var(--surface); color: #516575; cursor: default; }
+.day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--navy); }
+.day[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--navy); }
+button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
+[data-color="green"] { background: var(--green); color: #101820; }
+[data-color="yellow"] { background: var(--yellow); color: #101820; }
+[data-color="red"] { background: var(--red); color: #101820; }
+
+.colors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.colors button {
+  min-height: 44px;
+  padding: 4px;
+  border-radius: 10px;
+  font-size: 0.83rem;
 }
 
-body.public-calendar-page .public-calendar-cell.is-empty { background: var(--calendar-muted); }
-
-body.public-calendar-page .public-calendar-cell.is-today {
-    box-shadow: inset 0 0 0 2px var(--navy);
+@media (max-height: 440px) {
+  header { padding-block: calc(4px + env(safe-area-inset-top)) 4px; }
+  main { padding-block: 4px calc(4px + env(safe-area-inset-bottom)); gap: 4px; }
+  .calendar { grid-template-rows: 18px repeat(var(--weeks, 6), minmax(0, 1fr)); }
+  .colors button { min-height: 34px; }
 }
-
-body.public-calendar-page .public-calendar-cell:focus-visible {
-    box-shadow: inset 0 0 0 3px var(--navy);
-}
-
-body.public-calendar-page button:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-body.public-calendar-page .public-calendar-date {
-    margin-bottom: 8px;
-    color: var(--navy);
-    font-size: 0.78rem;
-    font-weight: 800;
-}
-
-body.public-calendar-page .public-day-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 300;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(19,40,58,0.55);
-}
-
-body.public-calendar-page .public-day-overlay.open { display: flex; }
-
-body.public-calendar-page .public-day-dialog {
-    width: min(520px, 100%);
-    max-height: min(680px, calc(100dvh - 40px));
-    overflow: hidden;
-    border: 1px solid var(--navy-muted);
-    border-radius: var(--radius-large);
-    background: var(--white);
-    box-shadow: 0 24px 60px rgba(19,40,58,0.28);
-}
-
-body.public-calendar-page .public-day-dialog-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 22px 24px 18px;
-    border-bottom: 1px solid var(--navy-muted);
-}
-
-body.public-calendar-page .public-day-dialog-kicker {
-    color: var(--navy);
-    font-size: 0.66rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-
-body.public-calendar-page .public-day-dialog h2 {
-    margin-top: 4px;
-    font-family: 'Playfair Display', serif;
-    font-size: 1.55rem;
-    line-height: 1.2;
-}
-
-body.public-calendar-page .public-day-close {
-    width: 34px;
-    height: 34px;
-    flex: 0 0 34px;
-    border: 1px solid var(--navy-muted);
-    border-radius: 50%;
-    background: var(--white);
-    color: var(--navy);
-    font-size: 1.35rem;
-    line-height: 1;
-    cursor: pointer;
-}
-
-body.public-calendar-page .public-day-events {
-    max-height: min(520px, calc(100dvh - 155px));
-    overflow-y: auto;
-    padding: 18px 24px 24px;
-}
-
-body.public-calendar-page .public-day-no-events {
-    padding: 24px 10px;
-    color: var(--text-muted);
-    text-align: center;
-}
-
-body.public-calendar-page .public-calendar-empty {
-    position: absolute;
-    right: 34px;
-    bottom: 18px;
-    left: 34px;
-    margin: 0;
-    color: var(--text-muted);
-    text-align: center;
-    font-size: 0.9rem;
-}
-
-@media (max-width: 760px) {
-body.public-calendar-page {
-    height: auto;
-    min-height: 100dvh;
-    overflow-x: hidden;
-    overflow-y: auto;
-}
-
-body.public-calendar-page .public-calendar-header {
-    height: var(--calendar-header-height);
-    min-height: var(--calendar-header-height);
-    padding-right: 20px;
-    padding-left: 20px;
-    grid-template-columns: auto 1fr;
-}
-
-body.public-calendar-page .public-calendar-nav {
-    position: absolute;
-    right: 9px;
-    gap: 5px;
-}
-
-body.public-calendar-page .public-calendar-main {
-    height: auto;
-    min-height: calc(100dvh - var(--calendar-header-height));
-    padding: 20px 12px 36px;
-    display: block;
-}
-
-body.public-calendar-page .public-calendar-intro {
-    max-width: 34ch;
-    margin: 0 auto 16px;
-    font-size: 0.82rem;
-    line-height: 1.5;
-}
-
-body.public-calendar-page .public-calendar-grid {
-    grid-template-rows: 28px repeat(6, 52px);
-    width: 100%;
-    min-height: 0;
-    border-radius: var(--radius-medium);
-}
-
-body.public-calendar-page .public-calendar-day-heading {
-    padding: 8px 2px;
-    font-size: 0.61rem;
-}
-
-body.public-calendar-page .public-calendar-cell {
-    min-height: 0;
-    padding: 5px 3px;
-    align-items: center;
-    justify-content: flex-start;
-}
-
-body.public-calendar-page .public-calendar-cell.is-today {
-    box-shadow: inset 0 0 0 2px var(--navy);
-    z-index: 1;
-}
-
-body.public-calendar-page .public-calendar-date {
-    width: 25px;
-    height: 25px;
-    margin: 0;
-    border: 1px solid transparent;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.72rem;
-    line-height: 1;
-}
-
-body.public-calendar-page .public-calendar-cell.is-selected {
-    background: var(--calendar-muted);
-}
-
-body.public-calendar-page .public-calendar-cell.is-selected .public-calendar-date {
-    border-color: var(--navy);
-    background: var(--navy);
-    color: var(--white);
-}
-
-body.public-calendar-page .public-mobile-agenda {
-    margin-top: 18px;
-    display: block;
-    overflow: hidden;
-    border: 1px solid var(--navy-muted);
-    border-radius: var(--radius-large);
-    background: var(--white);
-}
-
-body.public-calendar-page .public-mobile-agenda-header {
-    padding: 18px 20px 14px;
-    border-bottom: 1px solid var(--navy-muted);
-}
-
-body.public-calendar-page .public-mobile-agenda-header span {
-    display: block;
-    margin-bottom: 3px;
-    color: var(--navy);
-    font-size: 0.62rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-
-body.public-calendar-page .public-mobile-agenda-header h2 {
-    margin-top: 3px;
-    font-family: 'Playfair Display', serif;
-    font-size: 1.25rem;
-    line-height: 1.25;
-}
-
-body.public-calendar-page .public-mobile-agenda-events { padding: 14px 16px 16px; }
-
-body.public-calendar-page .public-mobile-agenda .public-day-no-events {
-    padding: 18px 8px;
-    font-size: 0.86rem;
-}
-
-body.public-calendar-page .public-calendar-empty { display: none; }
-
-body.public-calendar-page .public-day-overlay { display: none !important; }
-}
-@media (max-width: 480px) {
-body.public-calendar-page .public-calendar-header { padding-right: 20px; padding-left: 20px; }
-body.public-calendar-page .public-calendar-nav { right: 9px; gap: 5px; }
-body.public-calendar-page #monthLabel { min-width: 104px; font-size: 0.76rem; }
-body.public-calendar-page .public-calendar-day-heading { font-size: 0.58rem; }
-body.public-calendar-page .public-calendar-cell { min-height: 0; }
-body.public-calendar-page .public-calendar-date { font-size: 0.68rem; margin-bottom: 0; }
-}
-@media (min-width: 761px) {
-    .public-mobile-agenda { display: none; }
-}
-.public-calendar-brand { font-weight: 700; }
 </style>
 </head>
-<body class="public-calendar-page">
-<header class="public-calendar-header">
-  <div class="public-calendar-brand">Progress Tracker</div>
-  <div class="public-calendar-nav">
-    <div id="monthLabel" aria-live="polite"></div>
-  </div>
+<body>
+<header>
+  <h1>Progress Tracker</h1>
+  <div id="monthLabel"></div>
 </header>
-<main class="public-calendar-main">
-  <p class="public-calendar-intro">Select a day to view its details.</p>
-  <div class="public-calendar-grid" id="calendarGrid" aria-label="Progress calendar"></div>
-  <p class="public-calendar-empty">No entries this month.</p>
-  <section class="public-mobile-agenda" id="mobileAgenda" aria-live="polite">
-    <div class="public-mobile-agenda-header">
-      <span>Selected day</span>
-      <h2 id="mobileAgendaTitle"></h2>
-    </div>
-    <div class="public-mobile-agenda-events"><p class="public-day-no-events">No entry for this day.</p></div>
-  </section>
+<main>
+  <p id="score" aria-live="polite"></p>
+  <div class="calendar" id="calendar" role="group" aria-label="Progress calendar"></div>
+  <div class="colors" id="colors" role="group" aria-label="Set selected day color">
+    <button type="button" data-color="green">Green</button>
+    <button type="button" data-color="yellow">Yellow</button>
+    <button type="button" data-color="red">Red</button>
+  </div>
 </main>
-<div class="public-day-overlay" id="dayDetailsModal" aria-hidden="true">
-  <section class="public-day-dialog" role="dialog" aria-modal="true" aria-labelledby="dayDetailsTitle">
-    <div class="public-day-dialog-header">
-      <div>
-        <span class="public-day-dialog-kicker">Progress Tracker</span>
-        <h2 id="dayDetailsTitle"></h2>
-      </div>
-      <button class="public-day-close" id="closeDayDetails" type="button" aria-label="Close day details">&times;</button>
-    </div>
-    <div class="public-day-events"><p class="public-day-no-events">No entry for this day.</p></div>
-  </section>
-</div>
 <script>
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const today = new Date();
-const currentYear = today.getFullYear();
-const currentMonth = today.getMonth();
-let lastFocusedDay = null;
+const STORAGE_KEY = 'progress-tracker.days.v1';
+const POINTS = { green: 2, yellow: 1, red: 0 };
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const monthFormat = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
+const dayFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' });
+const percentFormat = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 });
+const calendar = document.getElementById('calendar');
+const score = document.getElementById('score');
+const monthLabel = document.getElementById('monthLabel');
+const colors = document.getElementById('colors');
 
-function closeDayDetails() {
-  const modal = document.getElementById('dayDetailsModal');
-  modal.classList.remove('open');
-  modal.setAttribute('aria-hidden', 'true');
-  lastFocusedDay?.focus();
+let visibleDate = new Date();
+let selectedDay = visibleDate.getDate();
+let entries = {};
+
+function dateKey(date, day = date.getDate()) {
+  return [date.getFullYear(), date.getMonth() + 1, day].join('-');
 }
 
-function showMobileAgenda(day) {
-  document.querySelectorAll('.public-calendar-cell[data-day]').forEach(cell => {
-    const isSelected = Number(cell.dataset.day) === day;
-    cell.classList.toggle('is-selected', isSelected);
-    cell.setAttribute('aria-pressed', String(isSelected));
-  });
-  const date = new Date(currentYear, currentMonth, day);
-  document.getElementById('mobileAgendaTitle').textContent = date.toLocaleDateString('en-US', {
-    weekday: 'long', month: 'long', day: 'numeric'
-  });
+function entryColor(date, day) {
+  const color = entries[dateKey(date, day)];
+  return Object.hasOwn(POINTS, color) ? color : '';
 }
 
-function selectDay(day, trigger) {
-  if (window.matchMedia('(max-width: 760px)').matches) {
-    showMobileAgenda(day);
-  } else {
-    openDayDetails(day, trigger);
+function readEntries() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  } catch {
+    return {};
   }
 }
 
-function openDayDetails(day, trigger) {
-  lastFocusedDay = trigger;
-  const date = new Date(currentYear, currentMonth, day);
-  document.getElementById('dayDetailsTitle').textContent = date.toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric'
-  });
-  const modal = document.getElementById('dayDetailsModal');
-  modal.classList.add('open');
-  modal.setAttribute('aria-hidden', 'false');
-  document.getElementById('closeDayDetails').focus();
+function updateScore() {
+  const elapsedDays = visibleDate.getDate();
+  let earned = 0;
+  for (let day = 1; day <= elapsedDays; day++) {
+    earned += POINTS[entryColor(visibleDate, day)] ?? 0;
+  }
+  score.textContent = percentFormat.format(earned / (2 * elapsedDays)) + ' this month';
 }
 
-function renderCalendar() {
-  document.getElementById('monthLabel').textContent = `${MONTHS[currentMonth]} ${currentYear}`;
-  const grid = document.getElementById('calendarGrid');
-  grid.innerHTML = '';
-  DAYS.forEach(day => {
-    const heading = document.createElement('div');
-    heading.className = 'public-calendar-day-heading';
-    heading.textContent = day;
-    grid.appendChild(heading);
-  });
-
-  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  for (let index = 0; index < firstDay; index++) {
-    const blank = document.createElement('div');
-    blank.className = 'public-calendar-cell is-empty';
-    grid.appendChild(blank);
+function markSelectedDay() {
+  for (const button of calendar.querySelectorAll('.day:not(:disabled)')) {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.day) === selectedDay));
   }
-  for (let day = 1; day <= daysInMonth; day++) {
-    const cell = document.createElement('div');
-    cell.className = 'public-calendar-cell';
-    cell.dataset.day = day;
-    if (day === today.getDate()) cell.classList.add('is-today');
-    const number = document.createElement('div');
-    number.className = 'public-calendar-date';
-    number.textContent = day;
-    cell.appendChild(number);
-    cell.tabIndex = 0;
-    cell.setAttribute('role', 'button');
-    cell.setAttribute('aria-pressed', 'false');
-    cell.setAttribute('aria-label', `${MONTHS[currentMonth]} ${day}: View details.`);
-    cell.addEventListener('click', () => selectDay(day, cell));
-    cell.addEventListener('keydown', event => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      selectDay(day, cell);
-    });
-    grid.appendChild(cell);
-  }
-  const renderedDateCells = firstDay + daysInMonth;
-  for (let index = renderedDateCells; index < 42; index++) {
-    const blank = document.createElement('div');
-    blank.className = 'public-calendar-cell is-empty';
-    grid.appendChild(blank);
-  }
-  showMobileAgenda(today.getDate());
 }
 
-document.getElementById('closeDayDetails').addEventListener('click', closeDayDetails);
-document.getElementById('dayDetailsModal').addEventListener('click', event => {
-  if (event.target === event.currentTarget) closeDayDetails();
+function updateDayColor(button) {
+  const day = Number(button.dataset.day);
+  const date = new Date(visibleDate.getFullYear(), visibleDate.getMonth(), day);
+  const color = entryColor(visibleDate, day);
+  if (color) button.dataset.color = color;
+  else delete button.dataset.color;
+  button.setAttribute('aria-label', dayFormat.format(date) + (color ? ', ' + color : ''));
+}
+
+function render() {
+  const year = visibleDate.getFullYear();
+  const month = visibleDate.getMonth();
+  const today = visibleDate.getDate();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const weeks = Math.ceil((firstDay + daysInMonth) / 7);
+
+  monthLabel.textContent = monthFormat.format(visibleDate);
+  calendar.style.setProperty('--weeks', weeks);
+  calendar.replaceChildren();
+  for (const weekday of WEEKDAYS) {
+    const label = document.createElement('div');
+    label.className = 'weekday';
+    label.textContent = weekday;
+    calendar.append(label);
+  }
+  for (let index = 0; index < weeks * 7; index++) {
+    const day = index - firstDay + 1;
+    if (day < 1 || day > daysInMonth) {
+      const blank = document.createElement('div');
+      blank.className = 'blank';
+      blank.setAttribute('aria-hidden', 'true');
+      calendar.append(blank);
+      continue;
+    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'day';
+    button.dataset.day = day;
+    button.textContent = day;
+    button.disabled = day > today;
+    if (day === today) button.setAttribute('aria-current', 'date');
+    updateDayColor(button);
+    calendar.append(button);
+  }
+  markSelectedDay();
+  updateScore();
+}
+
+function refreshDate() {
+  const now = new Date();
+  if (dateKey(now) === dateKey(visibleDate)) return;
+  visibleDate = now;
+  selectedDay = now.getDate();
+  render();
+}
+
+calendar.addEventListener('click', event => {
+  const button = event.target.closest('.day');
+  if (!button || button.disabled) return;
+  refreshDate();
+  if (!calendar.contains(button)) return;
+  selectedDay = Number(button.dataset.day);
+  markSelectedDay();
 });
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && document.getElementById('dayDetailsModal').classList.contains('open')) {
-    closeDayDetails();
+
+colors.addEventListener('click', event => {
+  const color = event.target.closest('button')?.dataset.color;
+  if (!Object.hasOwn(POINTS, color)) return;
+  refreshDate();
+  const now = new Date();
+  const entryDate = new Date(visibleDate.getFullYear(), visibleDate.getMonth(), selectedDay);
+  if (entryDate > now) return;
+
+  const updated = { ...readEntries(), [dateKey(visibleDate, selectedDay)]: color };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } catch {
+    score.textContent = 'Unable to save in this browser.';
+    return;
   }
+  entries = updated;
+  for (const button of calendar.querySelectorAll('.day')) updateDayColor(button);
+  updateScore();
 });
 
-renderCalendar();
+window.addEventListener('storage', event => {
+  if (event.key !== STORAGE_KEY && event.key !== null) return;
+  entries = readEntries();
+  render();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshDate();
+});
+window.addEventListener('focus', refreshDate);
+
+entries = readEntries();
+render();
 </script>
 </body>
 </html>
