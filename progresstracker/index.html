@@ -20,7 +20,6 @@
   --surface: #f1f6f8;
   --line: #cbdce4;
   --muted: #e2edf2;
-  --date-outline: #8097a6;
   --green: #34c759;
   --yellow: #ddb92a;
   --red: #ff3b30;
@@ -102,13 +101,12 @@ button {
   height: 25px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--date-outline);
+  border: 1px solid transparent;
   border-radius: 50%;
 }
 
 .day[aria-pressed="true"] .day-number {
-  outline: 2px solid var(--navy);
-  outline-offset: 1px;
+  border-color: var(--navy);
 }
 
 .day[aria-pressed="true"]:not([data-color]) .day-number {
@@ -269,8 +267,10 @@ function render() {
     label.textContent = weekday;
     if (isComparisonLink) {
       label.classList.add('weekday-link');
-      label.href = '../somersetalumnicenter/calendar.html';
-      label.setAttribute('aria-label', 'Saturday. Open the Alumni Center calendar for comparison.');
+      label.href = 'https://somersetalumnicenter.lordweasel.com/calendar.html';
+      label.target = '_blank';
+      label.rel = 'noopener noreferrer';
+      label.setAttribute('aria-label', 'Saturday. Open the Alumni Center calendar in a new tab.');
     }
     calendar.append(label);
   }
