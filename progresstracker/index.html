@@ -198,7 +198,7 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
   display: grid;
   place-items: center;
   background: transparent;
-  color: white;
+  color: inherit;
   font-size: 0.78rem;
 }
 
@@ -207,11 +207,11 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
   place-items: center;
   min-height: 26px;
   padding: 0 10px;
+  border: 1px solid currentColor;
   border-radius: var(--card-radius);
-  background: var(--navy);
 }
 
-.clear-day:active:not(:disabled) span { opacity: 0.75; }
+.clear-day:active:not(:disabled) span { background: var(--surface); }
 
 .clear-day:disabled {
   opacity: 0.5;
