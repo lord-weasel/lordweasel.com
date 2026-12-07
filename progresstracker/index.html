@@ -18,6 +18,8 @@
 :root {
   --calendar-header-height: calc(74px + env(safe-area-inset-top, 0px));
   --navy: #173049;
+  --day-stroke: 2px;
+  --card-radius: 16px;
   --surface: #f1f6f8;
   --line: #cbdce4;
   --muted: #e2edf2;
@@ -65,9 +67,12 @@ main {
   position: absolute;
   inset: 0;
   margin: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-12px);
   font-size: 3rem;
+  line-height: 1;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -117,7 +122,7 @@ button {
 
 .blank { background: var(--muted); }
 .day:disabled { cursor: default; }
-.day[aria-current="date"] { box-shadow: inset 0 0 0 2px var(--navy); }
+.day[aria-current="date"] { box-shadow: inset 0 0 0 var(--day-stroke) var(--navy); }
 .day-number {
   width: 25px;
   height: 25px;
@@ -125,10 +130,11 @@ button {
   place-items: center;
   border: 1px solid transparent;
   border-radius: 50%;
+  font-size: 0.72rem;
 }
 
 .day[aria-pressed="true"] .day-number {
-  border-color: var(--navy);
+  box-shadow: 0 0 0 var(--day-stroke) var(--navy);
 }
 
 .day[aria-pressed="true"]:not([data-color]) .day-number {
@@ -149,6 +155,10 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 }
 
 .selected-day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 18px 20px 14px;
   border-bottom: 1px solid var(--line);
 }
@@ -171,6 +181,20 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
   line-height: 1.25;
 }
 
+.clear-day {
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  font-size: 0.83rem;
+}
+
+.clear-day:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .selected-day-controls { padding: 14px 16px 16px; }
 
 .colors {
@@ -183,7 +207,7 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 .colors button {
   min-height: 44px;
   padding: 4px;
-  border-radius: 10px;
+  border-radius: var(--card-radius);
   font-size: 0.83rem;
 }
 
@@ -222,6 +246,7 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 
 @media (max-width: 480px) {
   .weekday { font-size: 0.58rem; }
+  .day-number { font-size: 0.68rem; }
 }
 </style>
 </head>
@@ -235,9 +260,12 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
     <div class="calendar" id="calendar" role="group" aria-label="Progress calendar"></div>
   </div>
   <section class="selected-day" aria-labelledby="selectedDayTitle">
-    <div class="selected-day-header" aria-live="polite">
-      <span>Selected day</span>
-      <h2 id="selectedDayTitle"></h2>
+    <div class="selected-day-header">
+      <div aria-live="polite">
+        <span>Selected day</span>
+        <h2 id="selectedDayTitle"></h2>
+      </div>
+      <button type="button" class="clear-day" id="clearDay" aria-label="Clear selected day’s entry" disabled>Clear</button>
     </div>
     <div class="selected-day-controls">
       <div class="colors" id="colors" role="group" aria-label="Set selected day color">
@@ -263,6 +291,7 @@ const calendar = document.getElementById('calendar');
 const score = document.getElementById('score');
 const saveError = document.getElementById('saveError');
 const selectedDayTitle = document.getElementById('selectedDayTitle');
+const clearDay = document.getElementById('clearDay');
 const colors = document.getElementById('colors');
 
 let visibleDate = new Date();
@@ -302,6 +331,7 @@ function updateScore() {
 function markSelectedDay() {
   const date = new Date(visibleDate.getFullYear(), visibleDate.getMonth(), selectedDay);
   selectedDayTitle.textContent = selectedDayFormat.format(date);
+  clearDay.disabled = !entryColor(visibleDate, selectedDay);
   for (const button of calendar.querySelectorAll('.day:not(:disabled)')) {
     button.setAttribute('aria-pressed', String(Number(button.dataset.day) === selectedDay));
   }
@@ -373,15 +403,14 @@ calendar.addEventListener('click', event => {
   markSelectedDay();
 });
 
-colors.addEventListener('click', event => {
-  const color = event.target.closest('button')?.dataset.color;
-  if (!Object.hasOwn(POINTS, color)) return;
+function saveSelectedDay(color) {
+  const key = dateKey(visibleDate, selectedDay);
   refreshDate();
-  const now = new Date();
-  const entryDate = new Date(visibleDate.getFullYear(), visibleDate.getMonth(), selectedDay);
-  if (entryDate > now) return;
+  if (key !== dateKey(visibleDate, selectedDay)) return;
 
-  const updated = { ...readEntries(), [dateKey(visibleDate, selectedDay)]: color };
+  const updated = readEntries();
+  if (color) updated[key] = color;
+  else delete updated[key];
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   } catch {
@@ -392,8 +421,15 @@ colors.addEventListener('click', event => {
   saveError.hidden = true;
   entries = updated;
   for (const button of calendar.querySelectorAll('.day')) updateDayColor(button);
+  markSelectedDay();
   updateScore();
+}
+
+colors.addEventListener('click', event => {
+  const color = event.target.closest('button')?.dataset.color;
+  if (Object.hasOwn(POINTS, color)) saveSelectedDay(color);
 });
+clearDay.addEventListener('click', () => saveSelectedDay(''));
 
 window.addEventListener('storage', event => {
   if (event.key !== STORAGE_KEY && event.key !== null) return;
