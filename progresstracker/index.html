@@ -293,7 +293,7 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 </head>
 <body>
 <nav class="month-nav" aria-label="Calendar month">
-  <button type="button" id="previousMonth" aria-label="Previous month">‹</button>
+  <button type="button" id="previousMonth" aria-label="Previous month" disabled>‹</button>
   <span id="monthTitle" aria-live="polite"></span>
   <button type="button" id="nextMonth" aria-label="Next month" disabled>›</button>
 </nav>
@@ -325,6 +325,7 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 </main>
 <script>
 const STORAGE_KEY = 'progress-tracker.days.v1';
+const FIRST_MONTH = new Date(2026, 11, 1);
 const POINTS = { green: 2, yellow: 1, red: 0 };
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const monthFormat = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
@@ -414,6 +415,7 @@ function render() {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   monthTitle.textContent = monthFormat.format(visibleDate);
   calendar.setAttribute('aria-label', monthTitle.textContent + ' progress calendar');
+  previousMonth.disabled = visibleDate <= FIRST_MONTH;
   nextMonth.disabled = visibleDate >= monthStart(today);
   calendar.replaceChildren();
   for (const weekday of WEEKDAYS) {
@@ -463,7 +465,7 @@ function refreshDate() {
 function changeMonth(offset) {
   refreshDate();
   const target = monthStart(visibleDate, offset);
-  if (target > monthStart(today)) return;
+  if (target < FIRST_MONTH || target > monthStart(today)) return;
   visibleDate = target;
   selectedDay = target.getTime() === monthStart(today).getTime() ? today.getDate() : 1;
   render();
