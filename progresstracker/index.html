@@ -71,10 +71,13 @@ main {
 
 .calendar-score {
   position: relative;
-  flex: none;
-  height: 21px;
   margin: 0 0 18px;
   text-align: center;
+}
+
+.calendar-reference-intro {
+  visibility: hidden;
+  margin: 0;
 }
 
 #score {
@@ -265,8 +268,10 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
   }
 
   .calendar-score {
-    height: calc(3 * 0.82rem * 1.5);
-    margin-bottom: 16px;
+    max-width: 34ch;
+    margin: 0 auto 16px;
+    font-size: 0.82rem;
+    line-height: 1.5;
   }
 
   .calendar {
@@ -295,6 +300,7 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 <main>
   <div class="calendar-frame">
     <div class="calendar-score">
+      <p class="calendar-reference-intro" aria-hidden="true">View upcoming facility closures, reservations, and community events. Select a day to see all events.</p>
       <p id="score" role="status" aria-label="Monthly progress"></p>
     </div>
     <div class="calendar" id="calendar" role="group" aria-label="Progress calendar"></div>
