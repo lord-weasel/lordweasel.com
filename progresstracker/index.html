@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" class="public-calendar-html">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Progress Tracker</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#173049">
+<meta name="theme-color" content="#303238">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Progress Tracker">
@@ -16,26 +16,44 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --calendar-header-height: calc(74px + env(safe-area-inset-top, 0px));
-  --navy: #173049;
+  --month-header-height: calc(74px + env(safe-area-inset-top, 0px));
+  --ink: #303238;
   --day-stroke: 2px;
   --card-radius: 16px;
-  --surface: #f1f6f8;
-  --line: #cbdce4;
-  --muted: #e2edf2;
+  --surface: #f7f7f5;
+  --line: #d8d8d3;
+  --muted: #ecece8;
   --green: #34c759;
   --yellow: #ddb92a;
   --red: #ff3b30;
   background: var(--surface);
-  color: var(--navy);
+  color: var(--ink);
   font-family: 'DM Sans', sans-serif;
   overscroll-behavior: none;
 }
 
-body {
-  margin: 0;
-  padding-top: var(--calendar-header-height);
+body { margin: 0; }
+
+.month-nav {
+  height: var(--month-header-height);
+  padding-top: env(safe-area-inset-top, 0px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
+
+.month-nav button {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--card-radius);
+  background: transparent;
+  font-size: 1.5rem;
+}
+
+.month-nav button:active:not(:disabled) { background: var(--muted); }
+.month-nav button:disabled { opacity: 0.35; cursor: default; }
+#monthTitle { min-width: 10ch; text-align: center; font-weight: 700; }
 
 main {
   max-width: 1280px;
@@ -43,10 +61,9 @@ main {
   padding: 0 34px calc(12px + env(safe-area-inset-bottom, 0px));
 }
 
-/* Match the Alumni calendar's responsive grid frame. */
 .calendar-frame {
   height: calc(100vh - 74px);
-  height: calc(100dvh - var(--calendar-header-height));
+  height: calc(100dvh - var(--month-header-height));
   padding: 30px 0 50px;
   display: flex;
   flex-direction: column;
@@ -54,13 +71,10 @@ main {
 
 .calendar-score {
   position: relative;
+  flex: none;
+  height: 21px;
   margin: 0 0 18px;
   text-align: center;
-}
-
-.calendar-reference-intro {
-  visibility: hidden;
-  margin: 0;
 }
 
 #score {
@@ -92,7 +106,7 @@ main {
 
 .weekday {
   padding: 10px 4px;
-  background: var(--navy);
+  background: var(--ink);
   color: white;
   text-align: center;
   font-size: 0.7rem;
@@ -122,7 +136,7 @@ button {
 
 .blank { background: var(--muted); }
 .day:disabled { cursor: default; }
-.day[aria-current="date"] { box-shadow: inset 0 0 0 var(--day-stroke) var(--navy); }
+.day[aria-current="date"] { box-shadow: inset 0 0 0 var(--day-stroke) var(--ink); }
 .day-number {
   width: 25px;
   height: 25px;
@@ -134,11 +148,11 @@ button {
 }
 
 .day[aria-pressed="true"] .day-number {
-  box-shadow: 0 0 0 var(--day-stroke) var(--navy);
+  box-shadow: 0 0 0 var(--day-stroke) var(--ink);
 }
 
 .day[aria-pressed="true"]:not([data-color]) .day-number {
-  background: var(--navy);
+  background: var(--ink);
   color: white;
 }
 button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
@@ -172,7 +186,7 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 .selected-day-header > div > span {
   display: block;
   margin-bottom: 3px;
-  color: #541565;
+  color: var(--ink);
   font-size: 0.62rem;
   /* The reference requests 800 but its DM Sans faces stop at 600. */
   font-weight: 600;
@@ -251,10 +265,8 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
   }
 
   .calendar-score {
-    max-width: 34ch;
-    margin: 0 auto 16px;
-    font-size: 0.82rem;
-    line-height: 1.5;
+    height: calc(3 * 0.82rem * 1.5);
+    margin-bottom: 16px;
   }
 
   .calendar {
@@ -274,11 +286,15 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 }
 </style>
 </head>
-<body class="public-calendar-page">
+<body>
+<nav class="month-nav" aria-label="Calendar month">
+  <button type="button" id="previousMonth" aria-label="Previous month">‹</button>
+  <span id="monthTitle" aria-live="polite"></span>
+  <button type="button" id="nextMonth" aria-label="Next month" disabled>›</button>
+</nav>
 <main>
   <div class="calendar-frame">
     <div class="calendar-score">
-      <p class="calendar-reference-intro" aria-hidden="true">View upcoming facility closures, reservations, and community events. Select a day to see all events.</p>
       <p id="score" role="status" aria-label="Monthly progress"></p>
     </div>
     <div class="calendar" id="calendar" role="group" aria-label="Progress calendar"></div>
@@ -317,10 +333,24 @@ const saveError = document.getElementById('saveError');
 const selectedDayTitle = document.getElementById('selectedDayTitle');
 const clearDay = document.getElementById('clearDay');
 const colors = document.getElementById('colors');
+const monthTitle = document.getElementById('monthTitle');
+const previousMonth = document.getElementById('previousMonth');
+const nextMonth = document.getElementById('nextMonth');
 
-let visibleDate = new Date();
-let selectedDay = visibleDate.getDate();
+let today = new Date();
+let visibleDate = monthStart(today);
+let selectedDay = today.getDate();
 let entries = {};
+
+function monthStart(date, offset = 0) {
+  return new Date(date.getFullYear(), date.getMonth() + offset, 1);
+}
+
+function lastAvailableDay() {
+  return visibleDate.getTime() === monthStart(today).getTime()
+    ? today.getDate()
+    : new Date(visibleDate.getFullYear(), visibleDate.getMonth() + 1, 0).getDate();
+}
 
 function dateKey(date, day = date.getDate()) {
   return [date.getFullYear(), date.getMonth() + 1, day].join('-');
@@ -343,7 +373,7 @@ function readEntries() {
 function updateScore() {
   let earned = 0;
   let loggedDays = 0;
-  for (let day = 1; day <= visibleDate.getDate(); day++) {
+  for (let day = 1; day <= lastAvailableDay(); day++) {
     const color = entryColor(visibleDate, day);
     if (!color) continue;
     earned += POINTS[color];
@@ -373,10 +403,12 @@ function updateDayColor(button) {
 function render() {
   const year = visibleDate.getFullYear();
   const month = visibleDate.getMonth();
-  const today = visibleDate.getDate();
+  const lastDay = lastAvailableDay();
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  calendar.setAttribute('aria-label', monthFormat.format(visibleDate) + ' progress calendar');
+  monthTitle.textContent = monthFormat.format(visibleDate);
+  calendar.setAttribute('aria-label', monthTitle.textContent + ' progress calendar');
+  nextMonth.disabled = visibleDate >= monthStart(today);
   calendar.replaceChildren();
   for (const weekday of WEEKDAYS) {
     const label = document.createElement('div');
@@ -401,8 +433,8 @@ function render() {
     number.className = 'day-number';
     number.textContent = day;
     button.append(number);
-    button.disabled = day > today;
-    if (day === today) button.setAttribute('aria-current', 'date');
+    button.disabled = day > lastDay;
+    if (dateKey(visibleDate, day) === dateKey(today)) button.setAttribute('aria-current', 'date');
     updateDayColor(button);
     calendar.append(button);
   }
@@ -412,11 +444,27 @@ function render() {
 
 function refreshDate() {
   const now = new Date();
-  if (dateKey(now) === dateKey(visibleDate)) return;
-  visibleDate = now;
-  selectedDay = now.getDate();
+  if (dateKey(now) === dateKey(today)) return;
+  const wasCurrentMonth = visibleDate.getTime() === monthStart(today).getTime();
+  today = now;
+  if (wasCurrentMonth || visibleDate > monthStart(today)) {
+    visibleDate = monthStart(today);
+    selectedDay = today.getDate();
+  }
   render();
 }
+
+function changeMonth(offset) {
+  refreshDate();
+  const target = monthStart(visibleDate, offset);
+  if (target > monthStart(today)) return;
+  visibleDate = target;
+  selectedDay = target.getTime() === monthStart(today).getTime() ? today.getDate() : 1;
+  render();
+}
+
+previousMonth.addEventListener('click', () => changeMonth(-1));
+nextMonth.addEventListener('click', () => changeMonth(1));
 
 calendar.addEventListener('click', event => {
   const button = event.target.closest('.day');
