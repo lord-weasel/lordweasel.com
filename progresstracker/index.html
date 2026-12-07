@@ -142,9 +142,18 @@ button {
   color: white;
 }
 button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
-.colors [data-color="green"], .day[data-color="green"] .day-number { background: var(--green); color: #101820; }
-.colors [data-color="yellow"], .day[data-color="yellow"] .day-number { background: var(--yellow); color: #101820; }
-.colors [data-color="red"], .day[data-color="red"] .day-number { background: var(--red); color: #101820; }
+[data-color="green"] { --entry-color: var(--green); }
+[data-color="yellow"] { --entry-color: var(--yellow); }
+[data-color="red"] { --entry-color: var(--red); }
+
+.day[data-color] {
+  background: color-mix(in srgb, var(--entry-color) 10%, white);
+}
+
+.day[data-color] .day-number {
+  background: var(--entry-color);
+  color: #101820;
+}
 
 .selected-day {
   margin-top: 18px;
@@ -155,11 +164,8 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 }
 
 .selected-day-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px 20px 14px;
+  position: relative;
+  padding: 18px 92px 14px 20px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -182,11 +188,16 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 }
 
 .clear-day {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 20px;
+  transform: translateY(-50%);
   min-height: 44px;
   padding: 4px 14px;
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
-  background: var(--surface);
+  background: var(--navy);
+  color: white;
   font-size: 0.83rem;
 }
 
@@ -201,11 +212,12 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-
 }
 
 .colors button {
   min-height: 44px;
+  background: color-mix(in srgb, var(--entry-color) 62%, black);
+  color: white;
   padding: 4px;
   border-radius: var(--card-radius);
   font-size: 0.83rem;
