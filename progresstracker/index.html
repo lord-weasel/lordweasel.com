@@ -169,7 +169,7 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
   border-bottom: 1px solid var(--line);
 }
 
-.selected-day-header span {
+.selected-day-header > div > span {
   display: block;
   margin-bottom: 3px;
   color: #541565;
@@ -192,14 +192,26 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
   inset-block-start: 50%;
   inset-inline-end: 20px;
   transform: translateY(-50%);
+  min-width: 44px;
   min-height: 44px;
-  padding: 4px 14px;
-  border: 1px solid var(--line);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: white;
+  font-size: 0.78rem;
+}
+
+.clear-day span {
+  display: grid;
+  place-items: center;
+  min-height: 26px;
+  padding: 0 10px;
   border-radius: var(--card-radius);
   background: var(--navy);
-  color: white;
-  font-size: 0.83rem;
 }
+
+.clear-day:active:not(:disabled) span { opacity: 0.75; }
 
 .clear-day:disabled {
   opacity: 0.5;
@@ -277,7 +289,7 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
         <span>Selected day</span>
         <h2 id="selectedDayTitle"></h2>
       </div>
-      <button type="button" class="clear-day" id="clearDay" aria-label="Clear selected day’s entry" disabled>Clear</button>
+      <button type="button" class="clear-day" id="clearDay" aria-label="Clear selected day’s entry" disabled><span>Clear</span></button>
     </div>
     <div class="selected-day-controls">
       <div class="colors" id="colors" role="group" aria-label="Set selected day color">
