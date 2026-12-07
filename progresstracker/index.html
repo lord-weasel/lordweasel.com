@@ -11,11 +11,12 @@
 <meta name="apple-mobile-web-app-title" content="Progress Tracker">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap');
 
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
+  --calendar-header-height: calc(74px + env(safe-area-inset-top, 0px));
   --navy: #173049;
   --surface: #f1f6f8;
   --line: #cbdce4;
@@ -32,14 +33,28 @@
 body { margin: 0; }
 
 main {
-  max-width: 480px;
+  max-width: 1280px;
   margin-inline: auto;
-  padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 0 34px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Match the Alumni calendar's responsive grid frame. */
+.calendar-frame {
+  height: calc(100vh - 74px);
+  height: calc(100dvh - var(--calendar-header-height));
+  padding: 30px 0 50px;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-reference-intro {
+  visibility: hidden;
+  margin: 0 0 18px;
+  text-align: center;
 }
 
 #score {
-  /* Reserve the original mobile header, top padding, and intro space. */
-  height: calc(110px + 0.82rem * 1.5 + env(safe-area-inset-top, 0px));
+  height: var(--calendar-header-height);
   margin: 0;
   padding-top: env(safe-area-inset-top, 0px);
   display: grid;
@@ -52,20 +67,22 @@ main {
 .calendar {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: 28px repeat(6, 52px);
+  grid-template-rows: 32px repeat(6, minmax(0, 1fr));
+  flex: 1;
+  min-height: 0;
   gap: 1px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 24px;
   background: var(--line);
 }
 
 .weekday {
-  padding: 8px 2px;
+  padding: 10px 4px;
   background: var(--navy);
   color: white;
   text-align: center;
-  font-size: 0.58rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -164,12 +181,50 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 }
 
 #saveError { margin: 8px 0 0; }
+@media (min-width: 761px) {
+  /* Keep the same usable viewport width as the desktop reference. */
+  html { scrollbar-width: none; }
+}
+
+@media (max-width: 760px) {
+  main { padding-inline: 12px; }
+
+  .calendar-frame {
+    height: auto;
+    padding: 20px 0 0;
+    display: block;
+  }
+
+  .calendar-reference-intro {
+    max-width: 34ch;
+    margin: 0 auto 16px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  .calendar {
+    grid-template-rows: 28px repeat(6, 52px);
+    border-radius: 16px;
+  }
+
+  .weekday {
+    padding: 8px 2px;
+    font-size: 0.61rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .weekday { font-size: 0.58rem; }
+}
 </style>
 </head>
 <body class="public-calendar-page">
+<p id="score" role="status" aria-label="Monthly progress"></p>
 <main>
-  <p id="score" role="status" aria-label="Monthly progress"></p>
-  <div class="calendar" id="calendar" role="group" aria-label="Progress calendar"></div>
+  <div class="calendar-frame">
+    <p class="calendar-reference-intro" aria-hidden="true">View upcoming facility closures, reservations, and community events. Select a day to see all events.</p>
+    <div class="calendar" id="calendar" role="group" aria-label="Progress calendar"></div>
+  </div>
   <section class="selected-day" aria-labelledby="selectedDayTitle">
     <div class="selected-day-header" aria-live="polite">
       <span>Selected day</span>
