@@ -30,7 +30,10 @@
   overscroll-behavior: none;
 }
 
-body { margin: 0; }
+body {
+  margin: 0;
+  padding-top: var(--calendar-header-height);
+}
 
 main {
   max-width: 1280px;
@@ -47,16 +50,21 @@ main {
   flex-direction: column;
 }
 
-.calendar-reference-intro {
-  visibility: hidden;
+.calendar-score {
+  position: relative;
   margin: 0 0 18px;
   text-align: center;
 }
 
-#score {
-  height: var(--calendar-header-height);
+.calendar-reference-intro {
+  visibility: hidden;
   margin: 0;
-  padding-top: env(safe-area-inset-top, 0px);
+}
+
+#score {
+  position: absolute;
+  inset: 0;
+  margin: 0;
   display: grid;
   place-items: center;
   font-size: 3rem;
@@ -87,9 +95,6 @@ main {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-
-.weekday-link { text-decoration: underline; }
-.weekday-link:focus-visible { outline: 2px dashed white; outline-offset: -4px; }
 
 button {
   border: 0;
@@ -151,8 +156,10 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 .selected-day-header span {
   display: block;
   margin-bottom: 3px;
+  color: #541565;
   font-size: 0.62rem;
-  font-weight: 800;
+  /* The reference requests 800 but its DM Sans faces stop at 600. */
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -195,7 +202,7 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
     display: block;
   }
 
-  .calendar-reference-intro {
+  .calendar-score {
     max-width: 34ch;
     margin: 0 auto 16px;
     font-size: 0.82rem;
@@ -219,10 +226,12 @@ button:focus-visible { outline: 2px dashed #101820; outline-offset: -5px; }
 </style>
 </head>
 <body class="public-calendar-page">
-<p id="score" role="status" aria-label="Monthly progress"></p>
 <main>
   <div class="calendar-frame">
-    <p class="calendar-reference-intro" aria-hidden="true">View upcoming facility closures, reservations, and community events. Select a day to see all events.</p>
+    <div class="calendar-score">
+      <p class="calendar-reference-intro" aria-hidden="true">View upcoming facility closures, reservations, and community events. Select a day to see all events.</p>
+      <p id="score" role="status" aria-label="Monthly progress"></p>
+    </div>
     <div class="calendar" id="calendar" role="group" aria-label="Progress calendar"></div>
   </div>
   <section class="selected-day" aria-labelledby="selectedDayTitle">
@@ -316,17 +325,9 @@ function render() {
   calendar.setAttribute('aria-label', monthFormat.format(visibleDate) + ' progress calendar');
   calendar.replaceChildren();
   for (const weekday of WEEKDAYS) {
-    const isComparisonLink = weekday === 'Sat';
-    const label = document.createElement(isComparisonLink ? 'a' : 'div');
+    const label = document.createElement('div');
     label.className = 'weekday';
     label.textContent = weekday;
-    if (isComparisonLink) {
-      label.classList.add('weekday-link');
-      label.href = 'https://somersetalumnicenter.lordweasel.com/calendar.html';
-      label.target = '_blank';
-      label.rel = 'noopener noreferrer';
-      label.setAttribute('aria-label', 'Saturday. Open the Alumni Center calendar in a new tab.');
-    }
     calendar.append(label);
   }
   for (let index = 0; index < 42; index++) {
